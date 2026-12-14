@@ -157,6 +157,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
 
 .spec { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
 .spec b { color: var(--fg); font-weight: 600; }
+.copy-all { justify-self: start; }
 
 .codes { display: grid; gap: 14px; }
 .code { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; min-width: 0; }
@@ -254,6 +255,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
           <button type="button" class="demo" tabindex="-1">Read the full table</button>
         </article>
         <div class="spec" id="spec"></div>
+        <button type="button" class="btn copy-all" id="copyAll">Copy fonts and CSS</button>
       </section>
 
       <section class="codes" aria-label="Licensing note">
@@ -261,7 +263,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
       </section>
     </main>
   </div>
-  <p class="build">Build 1.0.004</p>
+  <p class="build">Build 1.0.005</p>
   <span class="sr" id="status" aria-live="polite"></span>
 </div>
 
@@ -400,6 +402,63 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
     S.h = h.n; S.b = b.n; render();
   });
 
+  function copyText() {
+    var ws = {};
+    function add(n, wt) { (ws[n] = ws[n] || {})[wt] = true; }
+    add(S.h, S.hw); add(S.b, S.bw);
+    var fam = Object.keys(ws).map(function (n) {
+      var w = Object.keys(ws[n]).map(Number).sort(function (a, b) { return a - b; }).join(";");
+      return "family=" + n.replace(/ /g, "+") + ":wght@" + w;
+    });
+    var href = "https://fonts.googleapis.com/css2?" + fam.join("&") + "&display=swap";
+    return [
+      '<link rel="preconnect" href="https://fonts.googleapis.com">',
+      '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+      '<link rel="stylesheet" href="' + href + '">',
+      "",
+      "body {",
+      "  font-family: " + stack(S.b) + ";",
+      "  font-size: " + rem(S.bs) + ";",
+      "  font-weight: " + S.bw + ";",
+      "  line-height: " + S.lh.toFixed(2).replace(/0$/, "") + ";",
+      "}",
+      "",
+      "h1, h2, h3 {",
+      "  font-family: " + stack(S.h) + ";",
+      "  font-weight: " + S.hw + ";",
+      "  line-height: 1.15;",
+      "}",
+      "",
+      "h1 {",
+      "  font-size: " + rem(S.hs) + ";",
+      "}"
+    ].join("\n");
+  }
+
+  var copyBtn = $("copyAll"), copyTimer;
+  function flash(msg) {
+    copyBtn.textContent = msg;
+    $("status").textContent = msg;
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () { copyBtn.textContent = "Copy fonts and CSS"; }, 1600);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    flash(ok ? "Copied" : "Copy not available");
+  }
+  copyBtn.addEventListener("click", function () {
+    var text = copyText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { flash("Copied"); }, function () { fallbackCopy(text); });
+    } else { fallbackCopy(text); }
+  });
+
   var timers = {};
   function done(btn, msg) {
     var orig = btn.dataset.label || btn.textContent;
@@ -449,5 +508,4 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
 })();
 </script>
 
-</body>
-</html>
+</body></html>
