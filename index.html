@@ -122,7 +122,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
 .pair span { font-weight: 600; font-size: 0.92rem; overflow-wrap: anywhere; }
 .pair[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); }
 
-.panel .pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .paper-wrap { display: grid; gap: 10px; min-width: 0; }
 .paper {
   --pb: var(--pl-bg); --pf: var(--pl-fg); --pm: var(--pl-mute); --pln: var(--pl-line); --pa: var(--pl-accent);
@@ -257,26 +256,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
         <div class="spec" id="spec"></div>
       </section>
 
-      <section class="codes" aria-label="Copy code">
-        <div class="code">
-          <div class="code-head">
-            <span class="lbl">HTML, add inside head</span>
-            <button type="button" class="btn" data-copy="linkCode">Copy</button>
-          </div>
-          <pre id="linkCode"></pre>
-        </div>
-        <div class="code">
-          <div class="code-head">
-            <span class="lbl">CSS</span>
-            <button type="button" class="btn" data-copy="cssCode">Copy</button>
-          </div>
-          <pre id="cssCode"></pre>
-        </div>
+      <section class="codes" aria-label="Licensing note">
         <p class="note">All fonts are free on Google Fonts. Check each family's license page if you plan to ship it in a commercial project.</p>
       </section>
     </main>
   </div>
-  <p class="build">Build 1.0.002</p>
+  <p class="build">Build 1.0.004</p>
   <span class="sr" id="status" aria-live="polite"></span>
 </div>
 
@@ -344,17 +329,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
     pairsEl.appendChild(b);
   });
 
-  function googleHref() {
-    var w = {};
-    function add(n, wt) { (w[n] = w[n] || {})[wt] = true; }
-    add(S.h, S.hw); add(S.b, S.bw);
-    var fam = Object.keys(w).map(function (n) {
-      var ws = Object.keys(w[n]).map(Number).sort(function (a, b) { return a - b; }).join(";");
-      return "family=" + n.replace(/ /g, "+") + ":wght@" + ws;
-    });
-    return "https://fonts.googleapis.com/css2?" + fam.join("&") + "&display=swap";
-  }
-
   function render() {
     var paper = $("paper");
     paper.dataset.paper = S.paper;
@@ -395,27 +369,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
       var v = document.createElement("span"); v.textContent = r[1];
       spec.appendChild(k); spec.appendChild(v);
     });
-
-    $("linkCode").textContent =
-      '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
-      '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-      '<link rel="stylesheet" href="' + googleHref() + '">';
-
-    $("cssCode").textContent =
-      "body {\n" +
-      "  font-family: " + stack(S.b) + ";\n" +
-      "  font-size: " + rem(S.bs) + ";\n" +
-      "  font-weight: " + S.bw + ";\n" +
-      "  line-height: " + S.lh.toFixed(2).replace(/0$/, "") + ";\n" +
-      "}\n\n" +
-      "h1, h2, h3 {\n" +
-      "  font-family: " + stack(S.h) + ";\n" +
-      "  font-weight: " + S.hw + ";\n" +
-      "  line-height: 1.15;\n" +
-      "}\n\n" +
-      "h1 {\n" +
-      "  font-size: " + rem(S.hs) + ";\n" +
-      "}";
   }
 
   $("hFont").addEventListener("change", function (e) { S.h = e.target.value; render(); });
@@ -480,8 +433,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
   function placePairs() {
     var sec = $("pairsSec");
     if (mq.matches) {
-      var anchor = $("hText").parentNode;
-      anchor.parentNode.insertBefore(sec, anchor);
+      var pw = document.querySelector(".paper-wrap");
+      pw.parentNode.insertBefore(sec, pw.nextSibling);
     } else {
       var st = document.querySelector(".stage");
       st.insertBefore(sec, st.firstChild);
