@@ -122,6 +122,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
 .pair span { font-weight: 600; font-size: 0.92rem; overflow-wrap: anywhere; }
 .pair[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); }
 
+.panel .pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .paper-wrap { display: grid; gap: 10px; min-width: 0; }
 .paper {
   --pb: var(--pl-bg); --pf: var(--pl-fg); --pm: var(--pl-mute); --pln: var(--pl-line); --pa: var(--pl-accent);
@@ -238,7 +239,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
     </aside>
 
     <main class="stage">
-      <section aria-labelledby="pairsH">
+      <section id="pairsSec" aria-labelledby="pairsH">
         <h2 class="lbl" id="pairsH" style="margin:0 0 8px">Starting pairs</h2>
         <div class="pairs" id="pairs"></div>
       </section>
@@ -275,7 +276,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
       </section>
     </main>
   </div>
-  <p class="build">Build 1.0.001</p>
+  <p class="build">Build 1.0.002</p>
   <span class="sr" id="status" aria-live="polite"></span>
 </div>
 
@@ -474,6 +475,20 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
       } else { fb(); }
     });
   });
+
+  var mq = window.matchMedia("(max-width: 860px)");
+  function placePairs() {
+    var sec = $("pairsSec");
+    if (mq.matches) {
+      var anchor = $("hText").parentNode;
+      anchor.parentNode.insertBefore(sec, anchor);
+    } else {
+      var st = document.querySelector(".stage");
+      st.insertBefore(sec, st.firstChild);
+    }
+  }
+  placePairs();
+  if (mq.addEventListener) mq.addEventListener("change", placePairs); else mq.addListener(placePairs);
 
   $("hText").value = DEFAULT_H;
   $("bText").value = DEFAULT_B;
